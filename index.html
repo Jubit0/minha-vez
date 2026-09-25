@@ -1,0 +1,1329 @@
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha Vez - Acompanhe sua fila sem precisar esperar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: {
+                            bg: '#0b0d10',
+                            card: '#13171f',
+                            border: '#202632',
+                            hover: '#1a202c',
+                            panel: '#0d131d'
+                        },
+                        brand: {
+                            blue: '#2563eb',
+                            blueHover: '#1d4ed8',
+                            green: '#059669',
+                            greenHover: '#047857',
+                            proPanel: '#06231c'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar and smooth view switching */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0b0d10;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #202632;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #374151;
+        }
+
+        .view-section {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.25s ease-in-out;
+        }
+
+        .view-section.active {
+            display: block;
+            opacity: 1;
+        }
+
+        .custom-ring:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px #2563eb;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-dark-bg text-gray-100 font-sans min-h-screen flex flex-col antialiased selection:bg-brand-blue selection:text-white">
+
+    <!-- Global Header -->
+    <header id="main-header" class="border-b border-dark-border bg-dark-bg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <div class="flex items-center space-x-2 cursor-pointer" onclick="navigateTo('landing')">
+                <span class="text-brand-blue font-bold text-xl">›</span>
+                <span class="font-bold text-lg tracking-tight text-white" id="brand-logo-text">Minha Vez</span>
+            </div>
+
+            <!-- Navigation Links (Public vs Logged Patient vs Logged Pro) -->
+            <nav id="nav-public" class="flex items-center space-x-6 text-sm text-gray-300">
+                <a href="#como-funciona" class="hover:text-white transition">Como funciona</a>
+                <a href="#clinicas" class="hover:text-white transition">Clínicas parceiras</a>
+                <a href="#ajuda" class="hover:text-white transition">Ajuda</a>
+            </nav>
+
+            <nav id="nav-patient" class="hidden flex items-center space-x-6 text-sm text-gray-300">
+                <button onclick="navigateTo('patient-dashboard')"
+                    class="hover:text-white transition font-medium">Início</button>
+                <button onclick="navigateTo('patient-dashboard')" class="hover:text-white transition font-medium">Minhas
+                    consultas</button>
+                <button class="text-gray-400 hover:text-white relative p-1">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9">
+                        </path>
+                    </svg>
+                    <span class="absolute top-1 right-1 w-2 h-2 bg-blue-500 rounded-full"></span>
+                </button>
+                <div class="w-8 h-8 rounded-full bg-brand-blue text-white flex items-center justify-center font-semibold text-xs cursor-pointer"
+                    onclick="navigateTo('patient-dashboard')">
+                    MS
+                </div>
+            </nav>
+
+            <nav id="nav-pro" class="hidden flex items-center space-x-6 text-sm text-gray-300">
+                <a href="#como-funciona" class="hover:text-white transition">Como funciona</a>
+                <a href="#clinicas" class="hover:text-white transition">Clínicas parceiras</a>
+                <a href="#ajuda" class="hover:text-white transition">Ajuda</a>
+                <span
+                    class="bg-emerald-950 text-emerald-400 text-xs px-3 py-1.5 rounded-full border border-emerald-800 font-medium">Área
+                    do profissional</span>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Global App Container -->
+    <main class="flex-grow flex flex-col">
+
+        <!-- VIEW 1: LANDING PAGE -->
+        <section id="view-landing" class="view-section active flex-grow">
+            <div class="max-w-5xl mx-auto px-4 py-16 text-center space-y-6">
+                <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+                    Acompanhe sua fila sem precisar esperar.
+                </h1>
+                <p class="text-gray-400 text-base sm:text-lg max-w-2xl mx-auto">
+                    Marque consultas de casa, veja o tempo estimado de espera e receba um aviso quando for a sua vez.
+                </p>
+
+                <!-- Cards Grid -->
+                <div class="grid md:grid-cols-2 gap-6 pt-8 text-left">
+                    <!-- Patient Card -->
+                    <div class="bg-dark-card border border-dark-border rounded-2xl p-6 sm:p-8 space-y-6">
+                        <div
+                            class="w-12 h-12 rounded-full bg-blue-900/40 text-brand-blue flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-white">Sou paciente</h3>
+                            <p class="text-gray-400 text-sm mt-1">Encontre clínicas, marque consultas e acompanhe sua
+                                posição na fila.</p>
+                        </div>
+                        <div class="flex items-center space-x-3 pt-2">
+                            <button onclick="navigateTo('patient-login')"
+                                class="flex-1 bg-brand-blue hover:bg-brand-blueHover text-white py-2.5 px-4 rounded-xl text-sm font-semibold transition text-center">Entrar</button>
+                            <button onclick="navigateTo('patient-register')"
+                                class="flex-1 border border-dark-border hover:bg-dark-border text-gray-200 py-2.5 px-4 rounded-xl text-sm font-semibold transition text-center">Criar
+                                conta</button>
+                        </div>
+                    </div>
+
+                    <!-- Professional Card -->
+                    <div class="bg-dark-card border border-dark-border rounded-2xl p-6 sm:p-8 space-y-6">
+                        <div
+                            class="w-12 h-12 rounded-full bg-emerald-950 text-emerald-400 flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z">
+                                </path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-white">Sou profissional</h3>
+                            <p class="text-gray-400 text-sm mt-1">Gerencie a agenda e a fila de atendimento da sua
+                                unidade.</p>
+                        </div>
+                        <div class="flex items-center space-x-3 pt-2">
+                            <button onclick="navigateTo('pro-login')"
+                                class="flex-1 bg-brand-green hover:bg-brand-greenHover text-white py-2.5 px-4 rounded-xl text-sm font-semibold transition text-center">Entrar</button>
+                            <button onclick="navigateTo('pro-login')"
+                                class="flex-1 border border-dark-border hover:bg-dark-border text-gray-200 py-2.5 px-4 rounded-xl text-sm font-semibold transition text-center">Solicitar
+                                acesso</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Landing Footer Features -->
+            <div class="border-t border-dark-border py-8 mt-auto">
+                <div
+                    class="max-w-5xl mx-auto px-4 flex flex-wrap justify-between items-center text-xs sm:text-sm text-gray-400 gap-4">
+                    <div class="flex items-center space-x-2">
+                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>Fila em tempo real</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6">
+                            </path>
+                        </svg>
+                        <span>Consultas marcadas de casa</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9">
+                            </path>
+                        </svg>
+                        <span>Aviso quando estiver perto</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: PATIENT LOGIN -->
+        <section id="view-patient-login" class="view-section flex-grow">
+            <div class="min-h-[calc(100vh-4rem)] flex flex-col md:flex-row">
+                <!-- Left Split Panel -->
+                <div
+                    class="w-full md:w-1/2 bg-dark-panel p-8 sm:p-12 flex flex-col justify-between border-b md:border-b-0 md:border-r border-dark-border">
+                    <div class="space-y-6 max-w-md">
+                        <span
+                            class="inline-block bg-blue-950 text-brand-blue text-xs font-semibold px-3 py-1 rounded-full border border-blue-800 tracking-wider">ÁREA
+                            DO PACIENTE</span>
+                        <h2 class="text-3xl sm:text-4xl font-extrabold text-white leading-tight">Sua consulta, no seu
+                            tempo.</h2>
+                        <p class="text-gray-400 text-sm sm:text-base leading-relaxed">Acompanhe sua posição na fila,
+                            receba avisos e chegue à clínica quando estiver perto da sua vez.</p>
+                    </div>
+                    <div class="space-y-4 pt-12 text-sm text-gray-300">
+                        <div class="flex items-center space-x-3"><svg class="w-5 h-5 text-brand-blue" fill="none"
+                                stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg><span>Fila em tempo real</span></div>
+                        <div class="flex items-center space-x-3"><svg class="w-5 h-5 text-brand-blue" fill="none"
+                                stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg><span>Consultas marcadas de casa</span></div>
+                        <div class="flex items-center space-x-3"><svg class="w-5 h-5 text-brand-blue" fill="none"
+                                stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg><span>Aviso quando estiver perto</span></div>
+                    </div>
+                </div>
+
+                <!-- Right Form Panel -->
+                <div class="w-full md:w-1/2 p-8 sm:p-12 flex flex-col justify-center max-w-md mx-auto">
+                    <div class="space-y-6 w-full">
+                        <div>
+                            <h2 class="text-2xl font-bold text-white">Entrar</h2>
+                            <p class="text-gray-400 text-sm mt-1">Acesse sua conta de paciente.</p>
+                        </div>
+
+                        <form onsubmit="handlePatientLogin(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-300 mb-1">CPF ou e-mail</label>
+                                <input type="text" value="nome@email.com" required
+                                    class="w-full bg-dark-card border border-dark-border rounded-xl px-4 py-2.5 text-sm text-white focus:border-brand-blue custom-ring">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-300 mb-1">Senha</label>
+                                <input type="password" value="••••••••" required
+                                    class="w-full bg-dark-card border border-dark-border rounded-xl px-4 py-2.5 text-sm text-white focus:border-brand-blue custom-ring">
+                                <div class="text-right mt-1">
+                                    <a href="#" class="text-xs text-brand-blue hover:underline">Esqueci minha senha</a>
+                                </div>
+                            </div>
+                            <button type="submit"
+                                class="w-full bg-brand-blue hover:bg-brand-blueHover text-white py-3 rounded-xl font-semibold text-sm transition">Entrar</button>
+                        </form>
+
+                        <div class="relative flex py-2 items-center">
+                            <div class="flex-grow border-t border-dark-border"></div>
+                            <span class="flex-shrink mx-4 text-xs text-gray-500">ou</span>
+                            <div class="flex-grow border-t border-dark-border"></div>
+                        </div>
+
+                        <button onclick="handlePatientLogin(event)"
+                            class="w-full border border-dark-border hover:bg-dark-card text-gray-300 py-2.5 rounded-xl text-sm font-medium transition flex items-center justify-center space-x-2">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24">
+                                <path fill="currentColor"
+                                    d="M12.545,10.239v3.821h5.445c-0.712,2.315-2.647,3.972-5.445,3.972c-3.332,0-6.033-2.701-6.033-6.032s2.701-6.032,6.033-6.032c1.498,0,2.866,0.549,3.921,1.453l2.814-2.814C17.503,2.988,15.139,2,12.545,2C6.721,2,2,6.721,2,12.545s4.721,10.545,10.545,10.545c6.156,0,10.256-4.331,10.256-10.432c0-0.712-0.071-1.402-0.198-2.062H12.545z" />
+                            </svg>
+                            <span>Continuar com Google</span>
+                        </button>
+
+                        <p class="text-center text-xs text-gray-400">
+                            Não tem conta? <a href="#" onclick="navigateTo('patient-register')"
+                                class="text-brand-blue hover:underline font-semibold">Criar conta</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: PATIENT REGISTER -->
+        <section id="view-patient-register" class="view-section flex-grow">
+            <div class="min-h-[calc(100vh-4rem)] flex flex-col md:flex-row">
+                <!-- Left Split Panel -->
+                <div
+                    class="w-full md:w-1/2 bg-dark-panel p-8 sm:p-12 flex flex-col justify-between border-b md:border-b-0 md:border-r border-dark-border">
+                    <div class="space-y-6 max-w-md">
+                        <span
+                            class="inline-block bg-blue-950 text-brand-blue text-xs font-semibold px-3 py-1 rounded-full border border-blue-800 tracking-wider">ÁREA
+                            DO PACIENTE</span>
+                        <h2 class="text-3xl sm:text-4xl font-extrabold text-white leading-tight">Sua consulta, no seu
+                            tempo.</h2>
+                        <p class="text-gray-400 text-sm sm:text-base leading-relaxed">Acompanhe sua posição na fila,
+                            receba avisos e chegue à clínica quando estiver perto da sua vez.</p>
+                    </div>
+                    <div class="space-y-4 pt-12 text-sm text-gray-300">
+                        <div class="flex items-center space-x-3"><svg class="w-5 h-5 text-brand-blue" fill="none"
+                                stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg><span>Fila em tempo real</span></div>
+                        <div class="flex items-center space-x-3"><svg class="w-5 h-5 text-brand-blue" fill="none"
+                                stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg><span>Consultas marcadas de casa</span></div>
+                        <div class="flex items-center space-x-3"><svg class="w-5 h-5 text-brand-blue" fill="none"
+                                stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg><span>Aviso quando estiver perto</span></div>
+                    </div>
+                </div>
+
+                <!-- Right Form Panel -->
+                <div class="w-full md:w-1/2 p-8 sm:p-12 flex flex-col justify-center max-w-md mx-auto">
+                    <div class="space-y-6 w-full py-6">
+                        <div>
+                            <h2 class="text-2xl font-bold text-white">Criar conta</h2>
+                            <p class="text-gray-400 text-sm mt-1">Leva menos de um minuto.</p>
+                        </div>
+
+                        <form onsubmit="handlePatientRegister(event)" class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-300 mb-1">Nome completo</label>
+                                <input type="text" placeholder="Maria da Silva" value="Maria da Silva" required
+                                    class="w-full bg-dark-card border border-dark-border rounded-xl px-4 py-2 text-sm text-white focus:border-brand-blue custom-ring">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-300 mb-1">CPF</label>
+                                    <input type="text" placeholder="000.000.000-00" value="123.456.789-00" required
+                                        class="w-full bg-dark-card border border-dark-border rounded-xl px-4 py-2 text-sm text-white focus:border-brand-blue custom-ring">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-300 mb-1">Nascimento</label>
+                                    <input type="text" placeholder="dd/mm/aaaa" value="14/05/1992" required
+                                        class="w-full bg-dark-card border border-dark-border rounded-xl px-4 py-2 text-sm text-white focus:border-brand-blue custom-ring">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-300 mb-1">Celular com WhatsApp</label>
+                                <input type="text" placeholder="(00) 90000-0000" value="(11) 98765-4321" required
+                                    class="w-full bg-dark-card border border-dark-border rounded-xl px-4 py-2 text-sm text-white focus:border-brand-blue custom-ring">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-300 mb-1">E-mail</label>
+                                <input type="email" placeholder="nome@email.com" value="maria@email.com" required
+                                    class="w-full bg-dark-card border border-dark-border rounded-xl px-4 py-2 text-sm text-white focus:border-brand-blue custom-ring">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-300 mb-1">Senha</label>
+                                <input type="password" placeholder="Mínimo de 8 caracteres" value="password123" required
+                                    class="w-full bg-dark-card border border-dark-border rounded-xl px-4 py-2 text-sm text-white focus:border-brand-blue custom-ring">
+                            </div>
+                            <div class="flex items-start space-x-2 pt-1">
+                                <input type="checkbox" id="terms" checked required
+                                    class="mt-1 rounded bg-dark-card border-dark-border text-brand-blue focus:ring-brand-blue">
+                                <label for="terms" class="text-xs text-gray-400">Li e aceito os termos de uso e a
+                                    política de privacidade</label>
+                            </div>
+                            <button type="submit"
+                                class="w-full bg-brand-blue hover:bg-brand-blueHover text-white py-3 rounded-xl font-semibold text-sm transition mt-2">Criar
+                                conta</button>
+                        </form>
+
+                        <p class="text-center text-xs text-gray-400">
+                            Já tem conta? <a href="#" onclick="navigateTo('patient-login')"
+                                class="text-brand-blue hover:underline font-semibold">Entrar</a>
+                        </p>
+
+                        <div
+                            class="bg-dark-card/50 border border-dark-border rounded-xl p-3 text-center text-xs text-gray-500 flex items-center justify-center space-x-2">
+                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z">
+                                </path>
+                            </svg>
+                            <span>Seus dados são protegidos e usados somente para o seu atendimento.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: PRO LOGIN -->
+        <section id="view-pro-login" class="view-section flex-grow">
+            <div class="min-h-[calc(100vh-4rem)] flex flex-col md:flex-row">
+                <!-- Left Split Panel (Emerald Theme) -->
+                <div
+                    class="w-full md:w-1/2 bg-brand-proPanel p-8 sm:p-12 flex flex-col justify-between border-b md:border-b-0 md:border-r border-emerald-900/50">
+                    <div class="space-y-6 max-w-md">
+                        <span
+                            class="inline-block bg-emerald-950 text-emerald-400 text-xs font-semibold px-3 py-1 rounded-full border border-emerald-800 tracking-wider">ÁREA
+                            DO PROFISSIONAL</span>
+                        <h2 class="text-3xl sm:text-4xl font-extrabold text-white leading-tight">Sua rotina clínica,
+                            mais fluida.</h2>
+                        <p class="text-gray-300 text-sm sm:text-base leading-relaxed">Gerencie a agenda e a fila de
+                            atendimento da sua unidade com clareza, do início ao fim do dia.</p>
+                    </div>
+                    <div class="space-y-4 pt-12 text-sm text-gray-200">
+                        <div class="flex items-center space-x-3"><svg class="w-5 h-5 text-emerald-400" fill="none"
+                                stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg><span>Agenda e fila em um só lugar</span></div>
+                        <div class="flex items-center space-x-3"><svg class="w-5 h-5 text-emerald-400" fill="none"
+                                stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg><span>Atendimento organizado em tempo real</span></div>
+                        <div class="flex items-center space-x-3"><svg class="w-5 h-5 text-emerald-400" fill="none"
+                                stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg><span>Mais previsibilidade para sua equipe</span></div>
+                    </div>
+                </div>
+
+                <!-- Right Form Panel -->
+                <div class="w-full md:w-1/2 p-8 sm:p-12 flex flex-col justify-center max-w-md mx-auto">
+                    <div class="space-y-6 w-full">
+                        <div>
+                            <h2 class="text-2xl font-bold text-white">Entrar no painel</h2>
+                            <p class="text-gray-400 text-sm mt-1">Gerencie sua agenda e sua fila de atendimento.</p>
+                        </div>
+
+                        <form onsubmit="handleProLogin(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-300 mb-1">E-mail institucional ou
+                                    registro profissional</label>
+                                <input type="text" value="nome@clinica.com.br" required
+                                    class="w-full bg-dark-card border border-dark-border rounded-xl px-4 py-2.5 text-sm text-white focus:border-brand-green custom-ring">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-300 mb-1">Senha</label>
+                                <input type="password" value="••••••••" required
+                                    class="w-full bg-dark-card border border-dark-border rounded-xl px-4 py-2.5 text-sm text-white focus:border-brand-green custom-ring">
+                                <div class="text-right mt-1">
+                                    <a href="#" class="text-xs text-brand-green hover:underline">Esqueci minha senha</a>
+                                </div>
+                            </div>
+                            <button type="submit"
+                                class="w-full bg-brand-green hover:bg-brand-greenHover text-white py-3 rounded-xl font-semibold text-sm transition">Entrar
+                                no painel</button>
+                        </form>
+
+                        <p class="text-center text-xs text-gray-400">
+                            Primeiro acesso? <a href="#"
+                                class="text-brand-green hover:underline font-semibold">Solicitar acesso</a>
+                        </p>
+
+                        <p class="text-center text-xs text-gray-500 pt-8">
+                            Acesso exclusivo para profissionais e unidades parceiras Minha Vez.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 5 & 8: PATIENT DASHBOARD (Toggleable State) -->
+        <section id="view-patient-dashboard" class="view-section flex-grow">
+            <div class="max-w-4xl mx-auto px-4 py-8 space-y-6">
+
+                <!-- Alert Message (Visible when consultation is scheduled) -->
+                <div id="scheduled-alert"
+                    class="hidden bg-emerald-950/80 border border-emerald-800/80 text-emerald-300 text-sm px-4 py-3 rounded-xl flex items-center space-x-3 animate-fade-in">
+                    <svg class="w-5 h-5 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    <span>Consulta marcada. Enviamos os detalhes por WhatsApp e e-mail.</span>
+                </div>
+
+                <!-- Greeting -->
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-white">Olá, Maria</h1>
+                    <p id="dashboard-subtitle" class="text-gray-400 text-sm mt-1">Encontre uma clínica e marque sua
+                        consulta sem sair de casa.</p>
+                </div>
+
+                <!-- SECTION: NEXT CONSULTATION (Shown when state has appointment) -->
+                <div id="next-appointment-card" class="hidden space-y-3">
+                    <h3 class="text-sm font-semibold text-gray-300">Sua próxima consulta</h3>
+                    <div class="bg-dark-card border border-blue-500/50 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 cursor-pointer hover:border-blue-500 transition"
+                        onclick="navigateTo('queue-status')">
+                        <div class="flex items-center space-x-4">
+                            <div
+                                class="bg-blue-600/30 border border-blue-500/40 rounded-xl px-4 py-2 text-center text-brand-blue flex flex-col justify-center min-w-[70 h-[70px]">
+                                <span class="text-[10px] uppercase tracking-wider font-bold">SET</span>
+                                <span class="text-xl font-extrabold leading-none text-white">23</span>
+                            </div>
+                            <div>
+                                <h4 class="text-base font-bold text-white">Oftalmologia • 09:30</h4>
+                                <p class="text-xs text-gray-400">Dra. Helena Prado • Clínica Visão Clara</p>
+                                <p class="text-xs text-gray-500 flex items-center space-x-1 mt-1">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z">
+                                        </path>
+                                    </svg>
+                                    <span>Av. Central, 450 • 1,2 km</span>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-2 w-full sm:w-auto justify-end"
+                            onclick="event.stopPropagation()">
+                            <button onclick="navigateTo('schedule-step2')"
+                                class="border border-dark-border hover:bg-dark-border text-gray-200 px-3 py-1.5 rounded-lg text-xs font-medium transition">Remarcar</button>
+                            <button onclick="cancelAppointment()"
+                                class="border border-red-900/50 hover:bg-red-950/50 text-red-400 px-3 py-1.5 rounded-lg text-xs font-medium transition">Cancelar</button>
+                        </div>
+                    </div>
+
+                    <!-- Informative Queue Banner -->
+                    <div
+                        class="bg-dark-card border border-dark-border rounded-xl p-3.5 text-xs text-gray-400 flex items-center space-x-3">
+                        <svg class="w-5 h-5 text-brand-blue flex-shrink-0" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9">
+                            </path>
+                        </svg>
+                        <span>No dia da consulta, você acompanha sua posição na fila por aqui e é avisada quando estiver
+                            perto.</span>
+                    </div>
+                </div>
+
+                <!-- Search & Filter Controls -->
+                <div class="space-y-4">
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <div class="relative flex-grow">
+                            <svg class="w-4 h-4 text-gray-500 absolute left-3.5 top-3.5" fill="none"
+                                stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                            <input type="text" placeholder="Buscar clínica ou especialidade"
+                                class="w-full bg-dark-card border border-dark-border rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:border-brand-blue custom-ring">
+                        </div>
+                        <button
+                            class="bg-dark-card border border-dark-border hover:bg-dark-hover text-gray-300 px-4 py-2.5 rounded-xl text-sm flex items-center justify-center space-x-2">
+                            <svg class="w-4 h-4 text-brand-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z">
+                                </path>
+                            </svg>
+                            <span>Perto de mim • 5 km</span>
+                        </button>
+                    </div>
+
+                    <!-- Category Chips -->
+                    <div class="flex items-center space-x-2 overflow-x-auto pb-1 text-xs">
+                        <button
+                            class="bg-brand-blue text-white px-3.5 py-1.5 rounded-full font-medium whitespace-nowrap">Todas</button>
+                        <button
+                            class="bg-dark-card border border-dark-border text-gray-400 hover:text-white px-3.5 py-1.5 rounded-full font-medium whitespace-nowrap">Oftalmologia</button>
+                        <button
+                            class="bg-dark-card border border-dark-border text-gray-400 hover:text-white px-3.5 py-1.5 rounded-full font-medium whitespace-nowrap">Clínico
+                            geral</button>
+                        <button
+                            class="bg-dark-card border border-dark-border text-gray-400 hover:text-white px-3.5 py-1.5 rounded-full font-medium whitespace-nowrap">Cardiologia</button>
+                        <button
+                            class="bg-dark-card border border-dark-border text-gray-400 hover:text-white px-3.5 py-1.5 rounded-full font-medium whitespace-nowrap">Ortopedia</button>
+                    </div>
+                </div>
+
+                <!-- Clinic List -->
+                <div class="space-y-3 pt-2">
+                    <h3 class="text-sm font-semibold text-gray-300">Clínicas disponíveis perto de você</h3>
+
+                    <!-- Clinic Card 1 -->
+                    <div
+                        class="bg-dark-card border border-dark-border rounded-2xl p-4 flex items-center justify-between hover:border-gray-700 transition">
+                        <div class="flex items-center space-x-3.5">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-blue-950/60 border border-blue-800/50 text-brand-blue flex items-center justify-center">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5m0 0h4m-4 0V11m0 0h4">
+                                    </path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-white">Clínica Visão Clara</h4>
+                                <p class="text-xs text-gray-400">Av. Central, 450 • 1,2 km</p>
+                                <div class="flex items-center space-x-2 mt-0.5">
+                                    <span class="text-[11px] text-emerald-400 font-medium">Aberta agora</span>
+                                    <span class="text-[11px] text-gray-500">• espera média 15 min</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="navigateTo('schedule-step2')"
+                            class="border border-dark-border hover:bg-dark-hover text-gray-200 px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center space-x-1">
+                            <span>Ver opções</span>
+                            <span>›</span>
+                        </button>
+                    </div>
+
+                    <!-- Clinic Card 2 -->
+                    <div
+                        class="bg-dark-card border border-dark-border rounded-2xl p-4 flex items-center justify-between hover:border-gray-700 transition">
+                        <div class="flex items-center space-x-3.5">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-blue-950/60 border border-blue-800/50 text-brand-blue flex items-center justify-center">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5m0 0h4m-4 0V11m0 0h4">
+                                    </path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-white">Centro Médico São Lucas</h4>
+                                <p class="text-xs text-gray-400">Rua das Flores, 88 • 2,4 km</p>
+                                <div class="flex items-center space-x-2 mt-0.5">
+                                    <span class="text-[11px] text-emerald-400 font-medium">Aberta agora</span>
+                                    <span class="text-[11px] text-gray-500">• espera média 30 min</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="navigateTo('schedule-step2')"
+                            class="border border-dark-border hover:bg-dark-hover text-gray-200 px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center space-x-1">
+                            <span>Ver opções</span>
+                            <span>›</span>
+                        </button>
+                    </div>
+
+                    <!-- Clinic Card 3 -->
+                    <div
+                        class="bg-dark-card border border-dark-border rounded-2xl p-4 flex items-center justify-between hover:border-gray-700 transition">
+                        <div class="flex items-center space-x-3.5">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-blue-950/60 border border-blue-800/50 text-brand-blue flex items-center justify-center">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5m0 0h4m-4 0V11m0 0h4">
+                                    </path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-white">Policlínica Vida Plena</h4>
+                                <p class="text-xs text-gray-400">Praça da Matriz, 12 • 3,8 km</p>
+                                <div class="flex items-center space-x-2 mt-0.5">
+                                    <span class="text-[11px] text-emerald-400 font-medium">Aberta agora</span>
+                                    <span class="text-[11px] text-gray-500">• espera média 45 min</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="navigateTo('schedule-step2')"
+                            class="border border-dark-border hover:bg-dark-hover text-gray-200 px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center space-x-1">
+                            <span>Ver opções</span>
+                            <span>›</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card: No consultation (Shown when state is empty) -->
+                <div id="no-appointment-card"
+                    class="bg-dark-card border border-dark-border rounded-2xl p-4 flex items-center space-x-3 text-gray-400 text-xs">
+                    <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                        </path>
+                    </svg>
+                    <div>
+                        <p class="font-semibold text-gray-300">Nenhuma consulta marcada</p>
+                        <p class="text-gray-500">Quando você agendar, sua próxima consulta aparecerá aqui.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- VIEW 6: SCHEDULING STEP 2 (Select Specialty) -->
+        <section id="view-schedule-step2" class="view-section flex-grow">
+            <!-- Stepper Bar -->
+            <div class="border-b border-dark-border bg-dark-panel py-3">
+                <div class="max-w-4xl mx-auto px-4 flex items-center space-x-6 text-xs font-medium text-gray-400">
+                    <div class="flex items-center space-x-2 text-brand-blue">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7">
+                            </path>
+                        </svg>
+                        <span>Clínica</span>
+                    </div>
+                    <div class="flex items-center space-x-2 text-white">
+                        <span
+                            class="w-5 h-5 rounded-full bg-brand-blue text-white flex items-center justify-center text-[10px] font-bold">2</span>
+                        <span class="font-bold">Especialidade</span>
+                    </div>
+                    <div class="flex items-center space-x-2 text-gray-500">
+                        <span
+                            class="w-5 h-5 rounded-full bg-dark-card border border-dark-border flex items-center justify-center text-[10px]">3</span>
+                        <span>Data e hora</span>
+                    </div>
+                    <div class="flex items-center space-x-2 text-gray-500">
+                        <span
+                            class="w-5 h-5 rounded-full bg-dark-card border border-dark-border flex items-center justify-center text-[10px]">4</span>
+                        <span>Confirmar</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-4xl mx-auto px-4 py-8 space-y-6">
+                <!-- Back Link & Clinic Header -->
+                <div>
+                    <button onclick="navigateTo('patient-dashboard')"
+                        class="text-xs text-brand-blue hover:underline flex items-center space-x-1 mb-2">
+                        <span>‹ Voltar para clínicas</span>
+                    </button>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h1 class="text-2xl sm:text-3xl font-extrabold text-white">Clínica Visão Clara</h1>
+                            <p class="text-xs text-gray-400 mt-1">Av. Central, 450 • Centro • 1,2 km</p>
+                        </div>
+                        <span
+                            class="bg-emerald-950/80 text-emerald-400 border border-emerald-800/80 text-xs px-3 py-1 rounded-full font-medium">Aberta
+                            agora</span>
+                    </div>
+                </div>
+
+                <div class="pt-4 space-y-4">
+                    <h3 class="text-base font-bold text-white">Qual especialidade você procura?</h3>
+
+                    <!-- Specialty Cards -->
+                    <!-- Card 1 (Selected/Highlighted) -->
+                    <div
+                        class="bg-dark-card border border-blue-500/60 rounded-2xl p-5 flex items-center justify-between">
+                        <div class="flex items-start space-x-4">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-blue-950/60 text-brand-blue flex items-center justify-center flex-shrink-0 mt-0.5">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
+                                    </path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="text-base font-bold text-white">Oftalmologia</h4>
+                                <p class="text-xs text-gray-400 mt-0.5">Consultas, exames de vista e acompanhamento
+                                    ocular.</p>
+                                <p class="text-xs text-emerald-400 font-medium mt-1">3 profissionais disponíveis</p>
+                            </div>
+                        </div>
+                        <button onclick="navigateTo('schedule-step3')"
+                            class="bg-brand-blue hover:bg-brand-blueHover text-white px-5 py-2.5 rounded-xl text-xs font-semibold transition">Selecionar</button>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div
+                        class="bg-dark-card border border-dark-border rounded-2xl p-5 flex items-center justify-between">
+                        <div class="flex items-start space-x-4">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-blue-950/60 text-brand-blue flex items-center justify-center flex-shrink-0 mt-0.5">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z">
+                                    </path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="text-base font-bold text-white">Clínico geral</h4>
+                                <p class="text-xs text-gray-400 mt-0.5">Avaliação geral e cuidados preventivos.</p>
+                                <p class="text-xs text-emerald-400 font-medium mt-1">4 profissionais disponíveis</p>
+                            </div>
+                        </div>
+                        <button onclick="navigateTo('schedule-step3')"
+                            class="border border-dark-border hover:bg-dark-hover text-gray-200 px-4 py-2.5 rounded-xl text-xs font-semibold transition">Ver
+                            horários</button>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div
+                        class="bg-dark-card border border-dark-border rounded-2xl p-5 flex items-center justify-between">
+                        <div class="flex items-start space-x-4">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-blue-950/60 text-brand-blue flex items-center justify-center flex-shrink-0 mt-0.5">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.684a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z">
+                                    </path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="text-base font-bold text-white">Cardiologia</h4>
+                                <p class="text-xs text-gray-400 mt-0.5">Cuidado especializado para o coração.</p>
+                                <p class="text-xs text-emerald-400 font-medium mt-1">2 profissionais disponíveis</p>
+                            </div>
+                        </div>
+                        <button onclick="navigateTo('schedule-step3')"
+                            class="border border-dark-border hover:bg-dark-hover text-gray-200 px-4 py-2.5 rounded-xl text-xs font-semibold transition">Ver
+                            horários</button>
+                    </div>
+
+                    <!-- Card 4 -->
+                    <div
+                        class="bg-dark-card border border-dark-border rounded-2xl p-5 flex items-center justify-between">
+                        <div class="flex items-start space-x-4">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-blue-950/60 text-brand-blue flex items-center justify-center flex-shrink-0 mt-0.5">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="text-base font-bold text-white">Ortopedia</h4>
+                                <p class="text-xs text-gray-400 mt-0.5">Diagnóstico e cuidado do sistema locomotor.</p>
+                                <p class="text-xs text-emerald-400 font-medium mt-1">2 profissionais disponíveis</p>
+                            </div>
+                        </div>
+                        <button onclick="navigateTo('schedule-step3')"
+                            class="border border-dark-border hover:bg-dark-hover text-gray-200 px-4 py-2.5 rounded-xl text-xs font-semibold transition">Ver
+                            horários</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 7: SCHEDULING STEP 3 (Professional, Date & Time Selection) -->
+        <section id="view-schedule-step3" class="view-section flex-grow">
+            <!-- Stepper Bar -->
+            <div class="border-b border-dark-border bg-dark-panel py-3">
+                <div class="max-w-5xl mx-auto px-4 flex items-center space-x-6 text-xs font-medium text-gray-400">
+                    <div class="flex items-center space-x-2 text-brand-blue">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7">
+                            </path>
+                        </svg>
+                        <span>Clínica</span>
+                    </div>
+                    <div class="flex items-center space-x-2 text-brand-blue">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7">
+                            </path>
+                        </svg>
+                        <span>Especialidade</span>
+                    </div>
+                    <div class="flex items-center space-x-2 text-white">
+                        <span
+                            class="w-5 h-5 rounded-full bg-brand-blue text-white flex items-center justify-center text-[10px] font-bold">3</span>
+                        <span class="font-bold">Data e hora</span>
+                    </div>
+                    <div class="flex items-center space-x-2 text-gray-500">
+                        <span
+                            class="w-5 h-5 rounded-full bg-dark-card border border-dark-border flex items-center justify-center text-[10px]">4</span>
+                        <span>Confirmar</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-5xl mx-auto px-4 py-8">
+                <button onclick="navigateTo('schedule-step2')"
+                    class="text-xs text-brand-blue hover:underline flex items-center space-x-1 mb-3">
+                    <span>‹ Clínica Visão Clara • Oftalmologia</span>
+                </button>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-white mb-6">Escolha profissional, data e horário
+                </h1>
+
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Left Slot Selector (2 Cols) -->
+                    <div class="md:col-span-2 space-y-6">
+                        <!-- Professional Select Dropdown -->
+                        <div>
+                            <label class="block text-xs font-medium text-gray-400 mb-1">Profissional</label>
+                            <select
+                                class="w-full bg-dark-card border border-dark-border rounded-xl px-4 py-3 text-sm text-white focus:border-brand-blue custom-ring">
+                                <option>Dra. Helena Prado • Oftalmologista</option>
+                                <option>Dr. Roberto Alves • Oftalmologista</option>
+                            </select>
+                        </div>
+
+                        <!-- Date Picker Selector -->
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="text-sm font-bold text-white">Setembro de 2026</h3>
+                                <div class="flex space-x-1 text-gray-400">
+                                    <button
+                                        class="p-1 hover:text-white border border-dark-border rounded-lg bg-dark-card">‹</button>
+                                    <button
+                                        class="p-1 hover:text-white border border-dark-border rounded-lg bg-dark-card">›</button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-5 gap-2">
+                                <div
+                                    class="bg-dark-card/50 border border-dark-border rounded-xl p-3 text-center opacity-60">
+                                    <p class="text-[10px] text-gray-400">Seg</p>
+                                    <p class="text-lg font-bold text-gray-300">21</p>
+                                    <p class="text-[10px] text-gray-500 mt-1">sem vagas</p>
+                                </div>
+                                <div
+                                    class="bg-dark-card border border-dark-border rounded-xl p-3 text-center cursor-pointer hover:border-gray-600">
+                                    <p class="text-[10px] text-gray-400">Ter</p>
+                                    <p class="text-lg font-bold text-white">22</p>
+                                    <p class="text-[10px] text-emerald-400 mt-1">2 vagas</p>
+                                </div>
+                                <!-- Selected Date -->
+                                <div
+                                    class="bg-blue-950/60 border-2 border-brand-blue rounded-xl p-3 text-center cursor-pointer">
+                                    <p class="text-[10px] text-blue-300">Qua</p>
+                                    <p class="text-lg font-bold text-white">23</p>
+                                    <p class="text-[10px] text-blue-300 mt-1">8 vagas</p>
+                                </div>
+                                <div
+                                    class="bg-dark-card border border-dark-border rounded-xl p-3 text-center cursor-pointer hover:border-gray-600">
+                                    <p class="text-[10px] text-gray-400">Qui</p>
+                                    <p class="text-lg font-bold text-white">24</p>
+                                    <p class="text-[10px] text-emerald-400 mt-1">5 vagas</p>
+                                </div>
+                                <div
+                                    class="bg-dark-card border border-dark-border rounded-xl p-3 text-center cursor-pointer hover:border-gray-600">
+                                    <p class="text-[10px] text-gray-400">Sex</p>
+                                    <p class="text-lg font-bold text-white">25</p>
+                                    <p class="text-[10px] text-emerald-400 mt-1">6 vagas</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Time Slot Grid -->
+                        <div class="space-y-3">
+                            <h4 class="text-xs font-semibold text-gray-400">Manhã</h4>
+                            <div class="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
+                                <button
+                                    class="bg-dark-card border border-dark-border hover:border-gray-600 text-white py-2.5 rounded-xl text-xs font-semibold">08:00</button>
+                                <button
+                                    class="bg-dark-card border border-dark-border hover:border-gray-600 text-white py-2.5 rounded-xl text-xs font-semibold">08:30</button>
+                                <button
+                                    class="bg-dark-card border border-dark-border hover:border-gray-600 text-white py-2.5 rounded-xl text-xs font-semibold">09:00</button>
+                                <!-- Selected Time -->
+                                <button
+                                    class="bg-brand-blue border-2 border-brand-blue text-white py-2.5 rounded-xl text-xs font-semibold shadow-lg">09:30</button>
+                                <button
+                                    class="bg-dark-card border border-dark-border hover:border-gray-600 text-white py-2.5 rounded-xl text-xs font-semibold">10:00</button>
+                                <button
+                                    class="bg-dark-card border border-dark-border hover:border-gray-600 text-white py-2.5 rounded-xl text-xs font-semibold">10:30</button>
+                                <button
+                                    class="bg-dark-card border border-dark-border hover:border-gray-600 text-white py-2.5 rounded-xl text-xs font-semibold">14:00</button>
+                                <button
+                                    class="bg-dark-card border border-dark-border hover:border-gray-600 text-white py-2.5 rounded-xl text-xs font-semibold">14:30</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Summary Sidebar Card -->
+                    <div class="bg-dark-card border border-dark-border rounded-2xl p-6 h-fit space-y-6">
+                        <h3 class="text-lg font-bold text-white border-b border-dark-border pb-3">Resumo da consulta
+                        </h3>
+
+                        <div class="space-y-3 text-xs">
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Clínica</span>
+                                <span class="text-white font-semibold">Visão Clara</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Especialidade</span>
+                                <span class="text-white font-semibold">Oftalmologia</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Profissional</span>
+                                <span class="text-white font-semibold">Dra. Helena Prado</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Data</span>
+                                <span class="text-white font-semibold">Qua, 23 de setembro</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Horário</span>
+                                <span class="text-white font-semibold">09:30</span>
+                            </div>
+                        </div>
+
+                        <button onclick="confirmAppointment()"
+                            class="w-full bg-brand-blue hover:bg-brand-blueHover text-white py-3 rounded-xl text-xs font-semibold transition">Confirmar
+                            consulta</button>
+
+                        <p class="text-[11px] text-gray-500 text-center">Você recebe um lembrete por WhatsApp.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 9: REALTIME QUEUE STATUS -->
+        <section id="view-queue-status" class="view-section flex-grow">
+            <div class="max-w-4xl mx-auto px-4 py-8 space-y-6">
+                <!-- Header -->
+                <div>
+                    <button onclick="navigateTo('patient-dashboard')"
+                        class="text-xs text-brand-blue hover:underline flex items-center space-x-1 mb-2">
+                        <span>‹ Minhas consultas</span>
+                    </button>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h1 class="text-2xl sm:text-3xl font-extrabold text-white">Oftalmologia • Dra. Helena Prado
+                            </h1>
+                            <p class="text-xs text-gray-400 mt-1">Clínica Visão Clara • agendada para 09:30</p>
+                        </div>
+                        <span
+                            class="bg-emerald-950/80 text-emerald-400 border border-emerald-800/80 text-xs px-3 py-1 rounded-full font-medium flex items-center space-x-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span>Na fila agora</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Main Status Grid -->
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Left Column: Big Position Display & Delay Alerts -->
+                    <div class="space-y-4">
+                        <!-- Big Position Card -->
+                        <div class="bg-dark-card border border-dark-border rounded-2xl p-8 text-center space-y-3">
+                            <p class="text-xs text-gray-400">Sua posição na fila</p>
+                            <div class="flex items-baseline justify-center">
+                                <span id="queue-position-num" class="text-6xl font-black text-white">3</span>
+                                <span class="text-2xl font-bold text-white">º</span>
+                            </div>
+                            <p id="queue-ahead-count" class="text-xs text-gray-400">2 pessoas antes de você</p>
+                            <div
+                                class="inline-flex items-center space-x-1.5 text-[11px] text-brand-blue bg-blue-950/40 border border-blue-800/40 px-3 py-1 rounded-full mt-2">
+                                <span class="w-1.5 h-1.5 rounded-full bg-brand-blue"></span>
+                                <span>Fila atualizada agora</span>
+                            </div>
+                        </div>
+
+                        <!-- Warning Box (Delay alert) -->
+                        <div
+                            class="bg-amber-950/40 border border-amber-800/50 rounded-2xl p-4 flex items-start space-x-3 text-amber-200">
+                            <svg class="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z">
+                                </path>
+                            </svg>
+                            <div class="text-xs">
+                                <p class="font-bold text-amber-300">Consulta anterior demorando mais que o esperado</p>
+                                <p class="text-amber-200/80 mt-1">Uma consulta antes da sua está levando mais tempo do
+                                    que o previsto. Atraso estimado: 15 minutos.</p>
+                            </div>
+                        </div>
+
+                        <!-- AI Estimation Banner -->
+                        <div
+                            class="bg-dark-card border border-dark-border rounded-2xl p-4 flex items-center justify-between text-xs">
+                            <div class="flex items-center space-x-2">
+                                <svg class="w-4 h-4 text-brand-blue" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                </svg>
+                                <span class="text-gray-300 font-medium">Estimativa por IA, atualizada agora</span>
+                            </div>
+                            <span class="text-gray-400">Previsão original 09:30</span>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Timeline Step Progress -->
+                    <div class="bg-dark-card border border-dark-border rounded-2xl p-6 space-y-6">
+                        <h3 class="text-sm font-bold text-white">Andamento do atendimento</h3>
+
+                        <div class="space-y-6 relative border-l-2 border-dark-border ml-3 pl-6">
+                            <!-- Timeline 1: Checkin -->
+                            <div class="relative">
+                                <span
+                                    class="absolute -left-[31px] top-0 w-4 h-4 rounded-full bg-emerald-500 border-2 border-dark-card flex items-center justify-center text-[8px] text-white font-bold">✓</span>
+                                <h4 class="text-xs font-bold text-white">Check-in confirmado</h4>
+                                <p class="text-[11px] text-gray-500">09:58</p>
+                            </div>
+
+                            <!-- Timeline 2: Waiting -->
+                            <div class="relative">
+                                <span
+                                    class="absolute -left-[31px] top-0 w-4 h-4 rounded-full bg-brand-blue border-2 border-dark-card"></span>
+                                <h4 class="text-xs font-bold text-brand-blue">Aguardando na fila</h4>
+                                <p id="timeline-queue-text" class="text-[11px] text-gray-400">2 pacientes na sua frente
+                                </p>
+                            </div>
+
+                            <!-- Timeline 3: Called -->
+                            <div class="relative">
+                                <span
+                                    class="absolute -left-[31px] top-0 w-4 h-4 rounded-full bg-dark-card border-2 border-dark-border"></span>
+                                <h4 class="text-xs font-bold text-gray-500">Chamada para consulta</h4>
+                            </div>
+
+                            <!-- Timeline 4: Attending -->
+                            <div class="relative">
+                                <span
+                                    class="absolute -left-[31px] top-0 w-4 h-4 rounded-full bg-dark-card border-2 border-dark-border"></span>
+                                <h4 class="text-xs font-bold text-gray-500">Atendimento com a Dra. Helena</h4>
+                            </div>
+                        </div>
+
+                        <div
+                            class="bg-dark-panel border border-dark-border rounded-xl p-3 text-xs text-gray-400 flex items-center space-x-2">
+                            <svg class="w-4 h-4 text-brand-blue flex-shrink-0" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9">
+                                </path>
+                            </svg>
+                            <span>Você recebe um aviso por WhatsApp quando faltarem 2 pessoas para sua vez.</span>
+                        </div>
+
+                        <!-- Action Simulation Button -->
+                        <div class="pt-2">
+                            <button onclick="simulateCallToTurn()"
+                                class="w-full border border-brand-blue text-brand-blue hover:bg-brand-blue hover:text-white py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center space-x-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9">
+                                    </path>
+                                </svg>
+                                <span>Simular chamada do médico</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 10: IT'S YOUR TURN -->
+        <section id="view-its-your-turn" class="view-section flex-grow">
+            <div class="max-w-md mx-auto px-4 py-12 text-center space-y-6">
+
+                <!-- Animated Bell Icon -->
+                <div
+                    class="w-20 h-20 rounded-full bg-blue-600/20 text-brand-blue border border-brand-blue/40 flex items-center justify-center mx-auto animate-bounce">
+                    <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9">
+                        </path>
+                    </svg>
+                </div>
+
+                <!-- Call Title & Instructions -->
+                <div class="space-y-2">
+                    <h1 class="text-3xl font-black text-white tracking-tight">É a sua vez!</h1>
+                    <p class="text-xs sm:text-sm text-gray-400 max-w-xs mx-auto">Dirija-se ao balcão de atendimento e
+                        apresente o código abaixo para entrar.</p>
+                </div>
+
+                <!-- Checkin Code Box -->
+                <div
+                    class="bg-dark-card border-2 border-dashed border-blue-500/60 rounded-2xl p-6 text-center space-y-1">
+                    <p class="text-[10px] uppercase font-bold text-gray-400 tracking-wider">CÓDIGO DE CHECK-IN</p>
+                    <p class="text-3xl font-black text-brand-blue tracking-widest">A • 07</p>
+                </div>
+
+                <!-- Simulated Pixel Art SVG QR Code -->
+                <div class="bg-white p-4 rounded-2xl w-44 h-44 mx-auto flex items-center justify-center shadow-xl">
+                    <svg class="w-full h-full text-black" viewBox="0 0 100 100" fill="currentColor">
+                        <!-- Corner Markers -->
+                        <rect x="5" y="5" width="25" height="25" fill="black" />
+                        <rect x="9" y="9" width="17" height="17" fill="white" />
+                        <rect x="13" y="13" width="9" height="9" fill="black" />
+
+                        <rect x="70" y="5" width="25" height="25" fill="black" />
+                        <rect x="74" y="9" width="17" height="17" fill="white" />
+                        <rect x="78" y="13" width="9" height="9" fill="black" />
+
+                        <rect x="5" y="70" width="25" height="25" fill="black" />
+                        <rect x="9" y="74" width="17" height="17" fill="white" />
+                        <rect x="13" y="78" width="9" height="9" fill="black" />
+
+                        <!-- Random Pixel Matrix Patterns -->
+                        <rect x="35" y="10" width="8" height="8" />
+                        <rect x="50" y="5" width="12" height="8" />
+                        <rect x="35" y="25" width="10" height="10" />
+                        <rect x="10" y="40" width="12" height="12" />
+                        <rect x="30" y="45" width="8" height="15" />
+                        <rect x="45" y="38" width="15" height="12" />
+                        <rect x="70" y="40" width="20" height="8" />
+                        <rect x="80" y="55" width="12" height="12" />
+                        <rect x="40" y="65" width="10" height="20" />
+                        <rect x="60" y="70" width="15" height="8" />
+                        <rect x="55" y="82" width="20" height="10" />
+                    </svg>
+                </div>
+
+                <!-- Doctor Details Table -->
+                <div class="bg-dark-card border border-dark-border rounded-2xl p-4 text-xs space-y-2">
+                    <div class="flex justify-between border-b border-dark-border pb-2">
+                        <span class="text-gray-400">Profissional</span>
+                        <span class="text-white font-bold">Dra. Helena Prado</span>
+                    </div>
+                    <div class="flex justify-between border-b border-dark-border pb-2">
+                        <span class="text-gray-400">Sala</span>
+                        <span class="text-white font-bold">Consultório 3</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-400">Clínica</span>
+                        <span class="text-white font-bold">Visão Clara</span>
+                    </div>
+                </div>
+
+                <button onclick="navigateTo('patient-dashboard')"
+                    class="text-xs text-gray-400 hover:text-white underline">
+                    Voltar para o início
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- App Logic Script -->
+    <script>
+        // Global SPA State
+        const appState = {
+            hasAppointment: false,
+            currentQueuePosition: 3,
+            currentUser: null // 'patient', 'pro', or null
+        };
+
+        // Navigation Controller
+        function navigateTo(viewId) {
+            // Hide all views
+            const views = document.querySelectorAll('.view-section');
+            views.forEach(v => v.classList.remove('active'));
+
+            // Show target view
+            const target = document.getElementById(`view-${viewId}`);
+            if (target) {
+                target.classList.add('active');
+            }
+
+            // Header state updates
+            const navPublic = document.getElementById('nav-public');
+            const navPatient = document.getElementById('nav-patient');
+            const navPro = document.getElementById('nav-pro');
+
+            navPublic.classList.add('hidden');
+            navPatient.classList.add('hidden');
+            navPro.classList.add('hidden');
+
+            if (viewId === 'pro-login') {
+                navPro.classList.remove('hidden');
+            } else if (['patient-dashboard', 'schedule-step2', 'schedule-step3', 'queue-status', 'its-your-turn'].includes(viewId)) {
+                navPatient.classList.remove('hidden');
+            } else {
+                navPublic.classList.remove('hidden');
+            }
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Patient Login Handler
+        function handlePatientLogin(e) {
+            e.preventDefault();
+            appState.currentUser = 'patient';
+            navigateTo('patient-dashboard');
+        }
+
+        // Patient Register Handler
+        function handlePatientRegister(e) {
+            e.preventDefault();
+            appState.currentUser = 'patient';
+            navigateTo('patient-dashboard');
+        }
+
+        // Pro Login Handler
+        function handleProLogin(e) {
+            e.preventDefault();
+            appState.currentUser = 'pro';
+            alert('Acesso simulado: Login realizado no painel do profissional!');
+            navigateTo('landing');
+        }
+
+        // Confirm Appointment Flow
+        function confirmAppointment() {
+            appState.hasAppointment = true;
+
+            // Update UI elements in Patient Dashboard
+            document.getElementById('scheduled-alert').classList.remove('hidden');
+            document.getElementById('next-appointment-card').classList.remove('hidden');
+            document.getElementById('no-appointment-card').classList.add('hidden');
+            document.getElementById('dashboard-subtitle').innerText = 'Encontre uma clínica e marque sua consulta sem sair de casa.';
+
+            navigateTo('patient-dashboard');
+        }
+
+        // Cancel Appointment
+        function cancelAppointment() {
+            if (confirm('Deseja realmente cancelar sua consulta agendada?')) {
+                appState.hasAppointment = false;
+                document.getElementById('scheduled-alert').classList.add('hidden');
+                document.getElementById('next-appointment-card').classList.add('hidden');
+                document.getElementById('no-appointment-card').classList.remove('hidden');
+            }
+        }
+
+        // Simulate Queue Calling
+        function simulateCallToTurn() {
+            navigateTo('its-your-turn');
+        }
+
+        // Initial setup on window load
+        window.onload = function () {
+            navigateTo('landing');
+        };
+    </script>
+</body>
+
+</html>
