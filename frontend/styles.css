@@ -355,3 +355,46 @@ button { min-height: 48px; }
   .hero-conteudo { max-width: 1100px; }
   main { max-width: 880px; }
 }
+
+/* ---------- Fundo fluido imersivo ---------- */
+/* Hero: gradiente vivo com formas orgânicas em deriva lenta (só transform/
+   opacity, sem blur pesado) — sensação de fluxo da fila andando. */
+.hero::before, .hero::after {
+  content: ""; position: absolute; border-radius: 50%;
+  pointer-events: none; will-change: transform, opacity;
+}
+.hero::before {
+  width: 62vmax; height: 62vmax; right: -22vmax; top: -34vmax;
+  background: radial-gradient(circle at 35% 35%, rgba(45,212,191,.55), rgba(14,165,164,.18) 55%, transparent 72%);
+  animation: deriva-a 26s ease-in-out infinite alternate;
+}
+.hero::after {
+  width: 54vmax; height: 54vmax; left: -24vmax; bottom: -36vmax;
+  background: radial-gradient(circle at 60% 40%, rgba(56,189,248,.5), rgba(37,99,235,.16) 55%, transparent 72%);
+  animation: deriva-b 32s ease-in-out infinite alternate;
+}
+.hero-conteudo, .hero-onda { position: relative; z-index: 1; }
+@keyframes deriva-a {
+  from { transform: translate3d(0,0,0) scale(1); opacity: .85; }
+  to   { transform: translate3d(-7vmax,4vmax,0) scale(1.14); opacity: 1; }
+}
+@keyframes deriva-b {
+  from { transform: translate3d(0,0,0) scale(1.1); opacity: .75; }
+  to   { transform: translate3d(8vmax,-3vmax,0) scale(.96); opacity: 1; }
+}
+/* Corpo da página: brilhos que respiram atrás dos cartões */
+body::before {
+  content: ""; position: fixed; inset: -20vmax; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(46vmax 30vmax at 88% 6%, rgba(14,165,164,.17), transparent 65%),
+    radial-gradient(42vmax 28vmax at 4% 78%, rgba(37,99,235,.13), transparent 65%);
+  animation: respira 22s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+@keyframes respira {
+  from { transform: translate3d(-1.5vmax,-1vmax,0) scale(1); opacity: .8; }
+  to   { transform: translate3d(1.5vmax,1.5vmax,0) scale(1.06); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero::before, .hero::after, body::before { animation: none; }
+}

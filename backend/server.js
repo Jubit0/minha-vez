@@ -364,14 +364,23 @@ function criarServidor(opcoes = {}) {
     return erro(res, 404, 'nao_encontrado', 'Rota não encontrada.');
   }
 
-  const TIPOS = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
+  const TIPOS = {
+    '.html': 'text/html; charset=utf-8',
+    '.css': 'text/css; charset=utf-8',
+    '.js': 'text/javascript; charset=utf-8',
+    '.svg': 'image/svg+xml',
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.png': 'image/png',
+    '.ico': 'image/x-icon',
+  };
   function servirEstatico(res, url) {
     const caminho = url.pathname === '/' ? '/index.html' : url.pathname;
     const arquivo = path.normalize(path.join(FRONTEND, caminho));
     if (!arquivo.startsWith(FRONTEND) || !fs.existsSync(arquivo) || fs.statSync(arquivo).isDirectory()) {
       return erro(res, 404, 'nao_encontrado', 'Arquivo não encontrado.');
     }
-    res.writeHead(200, { 'Content-Type': (TIPOS[path.extname(arquivo)] || 'application/octet-stream') + '; charset=utf-8' });
+    res.writeHead(200, { 'Content-Type': TIPOS[path.extname(arquivo)] || 'application/octet-stream' });
     res.end(fs.readFileSync(arquivo));
   }
 
