@@ -420,3 +420,18 @@ document.getElementById('btn-sair-pro').addEventListener('click', () => {
 carregarClinicas();
 atualizarContaPaciente();
 atualizarPainelProfissional();
+
+// Parallax leve do hero: só atualiza uma variável CSS via rAF.
+(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let agendado = false;
+  const atualizar = () => {
+    agendado = false;
+    const y = Math.min(window.scrollY || 0, 640);
+    document.documentElement.style.setProperty('--rolagem', y + 'px');
+  };
+  window.addEventListener('scroll', () => {
+    if (!agendado) { agendado = true; requestAnimationFrame(atualizar); }
+  }, { passive: true });
+  atualizar();
+})();
