@@ -296,3 +296,62 @@ footer { text-align: center; color: var(--suave); font-size: .87rem; padding: 0 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ---------- Logotipo ---------- */
+.marca { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.marca-logo {
+  position: relative; flex: 0 0 auto; width: clamp(56px, 14vw, 76px); aspect-ratio: 1;
+  border-radius: 22%; overflow: hidden; isolation: isolate;
+  box-shadow: 0 18px 34px -12px rgba(2, 24, 40, .65), 0 0 0 1px rgba(255,255,255,.25);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.marca-logo img { display: block; width: 100%; height: 100%; }
+.marca-logo::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(115deg, transparent 32%, rgba(255,255,255,.5) 50%, transparent 68%);
+  transform: translateX(-130%);
+  animation: brilho-logo 4.5s ease-in-out infinite;
+}
+@keyframes brilho-logo { 0%, 62% { transform: translateX(-130%); } 88%, 100% { transform: translateX(130%); } }
+.marca:hover .marca-logo { transform: translateY(-3px) rotate(-2deg) scale(1.04); box-shadow: 0 24px 40px -12px rgba(2, 24, 40, .7), 0 0 0 1px rgba(255,255,255,.35); }
+
+/* ---------- Responsivo (320px → desktop largo) ---------- */
+html, body { overflow-x: clip; }
+img, svg { max-width: 100%; }
+button { min-height: 48px; }
+.abas button { min-height: 52px; }
+.btn-falta { min-height: 44px; }
+.link-codigo { min-height: 44px; display: inline-flex; align-items: center; }
+.tabela-rolavel { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+#lista-meus li, .cartao-cabecalho p, #posicao-detalhe { overflow-wrap: break-word; }
+
+@media (max-width: 560px) {
+  .hero-conteudo { padding: 2rem 1rem 4.2rem; }
+  main { padding: 0 .7rem 2.2rem; }
+  .abas { gap: .2rem; padding: .28rem; border-radius: 16px; }
+  .abas button { font-size: .9rem; padding: .7rem .2rem; border-radius: 12px; }
+  .linha > label { flex-basis: 100%; }
+  .codigo-campo { flex-basis: 100%; }
+  .codigo-linha button.grande, .painel-acoes button.grande { flex-basis: 100%; width: 100%; }
+  .acoes button { flex-basis: 100%; }
+  .alinhar-botao { width: 100%; }
+  .hero-passos li { font-size: .85rem; }
+  .garantias { gap: .45rem .9rem; font-size: .86rem; }
+  .posicao-palco { padding: 1.5rem .9rem 1.3rem; }
+  .fila-visual .pessoa { width: 30px; height: 30px; }
+  .fila-visual .pessoa.voce { width: 42px; height: 42px; }
+  table { min-width: 520px; }
+  tbody td, thead th { padding: .75rem .8rem; }
+}
+@media (max-width: 360px) {
+  .abas button { font-size: .83rem; }
+  .abas button span { display: none; }
+  .marca { gap: .7rem; }
+  .kpis { grid-template-columns: 1fr 1fr; gap: .55rem; }
+  .kpi { padding: .85rem; }
+  .kpi strong { font-size: 1.65rem; }
+}
+@media (min-width: 1280px) {
+  .hero-conteudo { max-width: 1100px; }
+  main { max-width: 880px; }
+}

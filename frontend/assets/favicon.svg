@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Minha Vez">
+  <title>Minha Vez</title>
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#082f4d"/>
+      <stop offset=".52" stop-color="#075985"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="trilho" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5eead4" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#86efac"/>
+    </linearGradient>
+  </defs>
+  <!-- base em squircle com o gradiente do hero -->
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#fundo)"/>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="none" stroke="#ffffff" stroke-opacity=".28" stroke-width="1.5"/>
+  <!-- arco do tempo sobre a fila -->
+  <path d="M13 25 Q32 9 51 25" fill="none" stroke="url(#trilho)" stroke-width="3" stroke-linecap="round"/>
+  <!-- pontos da fila avançando: crescem até a vez chegar -->
+  <circle cx="15" cy="40" r="3.4" fill="#ffffff" fill-opacity=".38"/>
+  <circle cx="25.5" cy="40" r="4.4" fill="#ffffff" fill-opacity=".62"/>
+  <circle cx="37" cy="40" r="5.6" fill="#5eead4"/>
+  <!-- quem chegou na frente: destaque com check -->
+  <circle cx="49" cy="40" r="10" fill="#ffffff"/>
+  <circle cx="49" cy="40" r="12.6" fill="none" stroke="#86efac" stroke-opacity=".55" stroke-width="2"/>
+  <path d="M44.4 40.4 l3.3 3.3 l6 -6.6" fill="none" stroke="#0f766e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
