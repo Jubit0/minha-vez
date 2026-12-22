@@ -1,28 +1,90 @@
-# Minha Vez — acompanhamento de fila e agendamento em clínicas
+# Minha Vez
 
-Protótipo web para o paciente acompanhar sua posição na fila e agendar consultas sem precisar esperar na recepção, com fluxos separados para paciente e profissional de saúde.
+Agendamento e acompanhamento de fila em clínicas: o paciente agenda, faz
+check-in ao chegar e acompanha pelo celular quantas pessoas faltam para a vez
+dele — sem ficar plantado na recepção perguntando.
 
-## O problema
+Trabalho com agendamento e faturamento em hospital e venho de anos de
+processo e atendimento. A cena que motivou este projeto é comum em qualquer
+clínica: a recepção vira balcão de informação de fila, o paciente não tem
+previsibilidade nenhuma e qualquer atraso vira discussão porque ninguém sabe
+em que pé está. O Minha Vez é a minha resposta em software para esse pedaço
+do problema.
 
-Filas de clínica geram espera, retrabalho na recepção e falta de previsibilidade para o paciente. O Minha Vez explora uma experiência digital para acompanhar a fila, buscar clínicas e especialidades e agendar data e horário.
+## O que dá para fazer
 
-## O que foi construído
+**Paciente**
+- Agendar consulta escolhendo clínica, profissional, data e horário
+  (horário ocupado é recusado na hora, não na recepção).
+- Criar conta e ver os próprios agendamentos — ou acompanhar só com o código
+  `MV-XXXXXX`, sem cadastro.
+- Fazer check-in ao chegar, ver posição na fila, pessoas na frente e espera
+  estimada.
+- Remarcar ou cancelar antes de ser chamado.
 
-- Tela inicial com entrada separada para paciente e profissional
-- Fluxos de login e criação de conta (protótipo)
-- Painel do paciente com próxima consulta
-- Busca de clínicas e escolha de especialidade, profissional, data e horário
-- Interface responsiva em um único arquivo HTML, com CSS e JavaScript embutidos
+**Profissional**
+- Login e visão da agenda/fila do dia com status de cada paciente.
+- Chamar o próximo (conclui o atendimento anterior), finalizar o atual e
+  marcar falta — a fila anda e o paciente vê a posição mudar.
 
-## Tecnologias
+## Como rodar
 
-HTML, CSS e JavaScript (vanilla), sem framework e sem backend — é um protótipo de interface e fluxo, com dados de exemplo.
+Pré-requisito: Node.js 18 ou mais novo. Não há dependências para instalar.
 
-## Como abrir
+```bash
+npm start        # ou: node backend/server.js
+```
 
-Abra o arquivo `index.html` em qualquer navegador moderno. Não há etapa de build nem dependências.
+Abra http://localhost:3000. Na primeira execução o servidor cria
+`data/db.json` com a massa de demonstração (clínicas, profissionais e três
+agendamentos de hoje: `MV-DEMO01`, `MV-DEMO02`, `MV-DEMO03`).
 
-## Autor
+Logins de demonstração (senha `demo1234`):
+- Paciente: `paciente@minhavez.demo`
+- Profissionais: `helena@minhavez.demo`, `rafael@minhavez.demo`,
+  `camila@minhavez.demo`
 
-João Victor Rolim Fernandes — Dev e Analista de Processos e Dados, ADS em curso (UNIFAP), Juazeiro do Norte/CE.
-[LinkedIn](https://www.linkedin.com/in/jo%C3%A3o-victor-devfrontend/) · [GitHub](https://github.com/Jubit0)
+Para rodar os testes (sobem o servidor real numa porta temporária e exercitam
+os fluxos de ponta a ponta):
+
+```bash
+npm test
+```
+
+## Estrutura
+
+```
+backend/    API REST em Node puro (server.js) + persistência JSON (store.js)
+frontend/   HTML, CSS e JS separados, sem framework e sem CDN
+tests/      testes de integração com node:test
+docs/       arquitetura, referência da API e decisões/limitações
+```
+
+Detalhes em [docs/arquitetura.md](docs/arquitetura.md),
+[docs/api.md](docs/api.md) e [docs/decisoes.md](docs/decisoes.md).
+
+## Limitações honestas
+
+- Persistência em arquivo JSON: ótima para demonstrar, insuficiente para
+  produção (sem transação nem concorrência). O próximo passo seria SQLite.
+- Autenticação de demonstração: senha em texto puro no JSON e token sem
+  expiração. Todos os dados são fictícios; produção exigiria hash de senha,
+  expiração de token e HTTPS.
+- A espera estimada é pessoas na frente × duração média do profissional —
+  ordem de grandeza, não promessa.
+- Sem grade de horários por profissional e sem prioridade legal na fila
+  (idoso, gestante), que num sistema real precisam de modelagem própria.
+
+## Próximos passos que eu faria
+
+1. Notificação quando faltarem 2 pessoas para a vez do paciente.
+2. Grade de disponibilidade por profissional (dias/horários de atendimento).
+3. SQLite no lugar do JSON e hash de senha.
+4. Prioridade na fila conforme regra da clínica.
+
+---
+
+João Victor Rolim Fernandes — Dev e Analista de Processos e Dados, ADS em
+curso (UNIFAP), Juazeiro do Norte/CE.
+[LinkedIn](https://www.linkedin.com/in/jo%C3%A3o-victor-devfrontend/) ·
+[GitHub](https://github.com/Jubit0)

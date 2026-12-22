@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minha Vez — acompanhe sua fila sem precisar esperar</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Minha Vez</h1>
+    <p>Acompanhe sua fila sem precisar esperar na recepção.</p>
+  </header>
+
+  <main>
+    <nav class="abas" aria-label="Áreas do sistema">
+      <button data-aba="agendar" class="ativa">Agendar consulta</button>
+      <button data-aba="acompanhar">Acompanhar minha vez</button>
+      <button data-aba="profissional">Área do profissional</button>
+    </nav>
+
+    <!-- Agendar -->
+    <section id="aba-agendar">
+      <form id="form-agendar">
+        <label>Seu nome
+          <input name="pacienteNome" required minlength="3" placeholder="Nome completo">
+        </label>
+        <label>Telefone (opcional)
+          <input name="telefone" placeholder="(00) 90000-0000">
+        </label>
+        <label>Clínica
+          <select name="clinicaId" id="select-clinica" required></select>
+        </label>
+        <label>Profissional
+          <select name="profissionalId" id="select-profissional" required></select>
+        </label>
+        <div class="linha">
+          <label>Data
+            <input name="data" type="date" required>
+          </label>
+          <label>Horário
+            <input name="horario" type="time" required>
+          </label>
+        </div>
+        <button type="submit" class="primario">Confirmar agendamento</button>
+        <p class="mensagem" id="msg-agendar" role="status"></p>
+      </form>
+    </section>
+
+    <!-- Acompanhar -->
+    <section id="aba-acompanhar" hidden>
+      <div id="conta-paciente">
+        <h2>Sua conta</h2>
+        <form id="form-paciente-login">
+          <div class="linha">
+            <label>E-mail
+              <input name="email" type="email" required placeholder="paciente@minhavez.demo">
+            </label>
+            <label>Senha
+              <input name="senha" type="password" required placeholder="demo1234">
+            </label>
+          </div>
+          <div class="linha">
+            <button type="submit" class="primario">Entrar</button>
+            <button type="button" id="btn-mostrar-cadastro">Criar conta</button>
+          </div>
+          <p class="dica">Conta de demonstração: paciente@minhavez.demo / demo1234. Logado, seus agendamentos ficam salvos na conta.</p>
+          <p class="mensagem" id="msg-paciente-login" role="status"></p>
+        </form>
+        <form id="form-paciente-cadastro" hidden>
+          <label>Nome completo
+            <input name="nome" required minlength="3" placeholder="Seu nome">
+          </label>
+          <div class="linha">
+            <label>E-mail
+              <input name="email" type="email" required placeholder="nome@email.com">
+            </label>
+            <label>Senha (mínimo 8 caracteres)
+              <input name="senha" type="password" required minlength="8">
+            </label>
+          </div>
+          <label>Telefone (opcional)
+            <input name="telefone" placeholder="(00) 90000-0000">
+          </label>
+          <button type="submit" class="primario">Cadastrar e entrar</button>
+          <p class="mensagem" id="msg-paciente-cadastro" role="status"></p>
+        </form>
+        <div id="meus-agendamentos" hidden>
+          <p id="saudacao-paciente"></p>
+          <ul id="lista-meus"></ul>
+          <p class="dica" id="meus-vazio" hidden>Você ainda não tem agendamentos. Use a aba "Agendar consulta".</p>
+          <button id="btn-sair-paciente">Sair da conta</button>
+        </div>
+      </div>
+
+      <h2>Acompanhar pelo código</h2>
+      <form id="form-acompanhar">
+        <label>Código do agendamento
+          <input name="codigo" required placeholder="MV-XXXXXX" style="text-transform:uppercase">
+        </label>
+        <button type="submit" class="primario">Ver minha posição</button>
+        <p class="dica">Para testar: os códigos de demonstração são MV-DEMO01, MV-DEMO02 e MV-DEMO03.</p>
+      </form>
+      <div id="cartao-posicao" hidden>
+        <p id="posicao-texto"></p>
+        <p id="posicao-detalhe"></p>
+        <div class="linha">
+          <button id="btn-checkin">Fazer check-in (cheguei)</button>
+          <button id="btn-atualizar-posicao">Atualizar posição</button>
+          <button id="btn-cancelar" class="perigo">Cancelar agendamento</button>
+        </div>
+        <form id="form-remarcar">
+          <p><strong>Remarcar</strong> (antes do check-in)</p>
+          <div class="linha">
+            <label>Nova data
+              <input name="data" type="date" required>
+            </label>
+            <label>Novo horário
+              <input name="horario" type="time" required>
+            </label>
+          </div>
+          <button type="submit">Remarcar</button>
+        </form>
+        <p class="mensagem" id="msg-acompanhar" role="status"></p>
+      </div>
+    </section>
+
+    <!-- Profissional -->
+    <section id="aba-profissional" hidden>
+      <form id="form-login">
+        <label>E-mail
+          <input name="email" type="email" required placeholder="helena@minhavez.demo">
+        </label>
+        <label>Senha
+          <input name="senha" type="password" required placeholder="demo1234">
+        </label>
+        <button type="submit" class="primario">Entrar</button>
+        <p class="dica">Login de demonstração: helena@minhavez.demo / demo1234 (também rafael@ e camila@, mesma senha).</p>
+        <p class="mensagem" id="msg-login" role="status"></p>
+      </form>
+
+      <div id="painel-fila" hidden>
+        <h2 id="painel-titulo"></h2>
+        <table>
+          <thead>
+            <tr><th>Horário</th><th>Paciente</th><th>Código</th><th>Status</th><th>Posição</th><th>Ação</th></tr>
+          </thead>
+          <tbody id="fila-corpo"></tbody>
+        </table>
+        <div class="linha">
+          <button id="btn-chamar" class="primario">Chamar próximo</button>
+          <button id="btn-finalizar">Finalizar atendimento atual</button>
+          <button id="btn-atualizar">Atualizar fila</button>
+          <button id="btn-sair-pro">Sair</button>
+        </div>
+        <p class="dica" id="fila-vazia" hidden>Nenhum agendamento para hoje nesta agenda.</p>
+        <p class="mensagem" id="msg-fila" role="status"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Projeto de portfólio com dados fictícios. Nenhum dado real de paciente é usado.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

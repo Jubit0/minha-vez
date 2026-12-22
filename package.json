@@ -1,0 +1,14 @@
+{
+  "name": "minha-vez",
+  "version": "1.0.0",
+  "description": "Agendamento e acompanhamento de fila em clínicas — API REST em Node.js sem dependências e frontend vanilla.",
+  "private": true,
+  "scripts": {
+    "start": "node backend/server.js",
+    "test": "node --test tests/api.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}
