@@ -198,9 +198,47 @@ function textoPosicao(a) {
   }
 }
 
+// Visual da posição: número gigante, fila em bolinhas e barra de espera.
+function desenharPosicao(a) {
+  const palco = document.querySelector('.posicao-palco');
+  const numero = document.getElementById('posicao-numero');
+  const rotulo = document.getElementById('posicao-rotulo');
+  const fila = document.getElementById('fila-visual');
+  const barra = document.getElementById('espera-barra');
+  palco.classList.toggle('vez-agora', a.status === 'chamado');
+
+  if (a.status === 'chamado') {
+    rotulo.textContent = 'Chamando agora';
+    numero.textContent = '🎉';
+    fila.innerHTML = '<span class="pessoa voce">VOCÊ</span>';
+    barra.style.width = '100%';
+    return;
+  }
+  if (a.status === 'aguardando' && a.posicao) {
+    rotulo.textContent = a.posicao === 1 ? 'Você é o próximo' : 'Sua posição na fila';
+    numero.textContent = a.posicao + 'º';
+    const frente = Math.min(a.pessoasNaFrente, 5);
+    let bolinhas = '';
+    for (let i = 0; i < frente; i++) bolinhas += '<span class="pessoa frente">👤</span>';
+    if (a.pessoasNaFrente > 5) bolinhas += `<span class="seta">+${a.pessoasNaFrente - 5}</span>`;
+    bolinhas += '<span class="seta">›</span><span class="pessoa voce">VOCÊ</span>';
+    fila.innerHTML = bolinhas;
+    // Barra: quanto menor a espera, mais cheia (referência visual de ~60 min).
+    const pct = Math.max(8, Math.min(96, 100 - (a.esperaEstimadaMin / 60) * 100));
+    requestAnimationFrame(() => { barra.style.width = pct + '%'; });
+    return;
+  }
+  const icones = { agendado: '🗓️', atendido: '✅', cancelado: '✕', falta: '⚠️' };
+  rotulo.textContent = 'Status do agendamento';
+  numero.textContent = icones[a.status] || '–';
+  fila.innerHTML = '';
+  barra.style.width = a.status === 'atendido' ? '100%' : '0';
+}
+
 function exibirAgendamento(a) {
   estado.codigoAtual = a.codigo;
   document.getElementById('cartao-posicao').hidden = false;
+  desenharPosicao(a);
   document.getElementById('posicao-texto').textContent = textoPosicao(a);
   let detalhe = `${a.pacienteNome} · ${a.profissional} (${a.especialidade}) · ${a.clinica} · ${a.data} às ${a.horario} · status: ${a.status}`;
   if (a.status === 'aguardando') {
@@ -223,6 +261,9 @@ async function consultarCodigo(codigo) {
     // A mensagem fica dentro do cartão; se ele estiver oculto, mostra via alerta do form.
     if (document.getElementById('cartao-posicao').hidden) {
       document.getElementById('cartao-posicao').hidden = false;
+      desenharPosicao({ status: 'cancelado' });
+      document.getElementById('posicao-rotulo').textContent = 'Ops';
+      document.getElementById('posicao-numero').textContent = '🔍';
       document.getElementById('posicao-texto').textContent = 'Não encontramos esse código.';
       document.getElementById('posicao-detalhe').textContent = 'Confira o código do agendamento e tente de novo.';
     }
@@ -271,12 +312,17 @@ async function carregarFila() {
     const { agendamentos } = await api('/api/profissional/fila', { headers: cabecalhoProfissional() });
     const corpo = document.getElementById('fila-corpo');
     document.getElementById('fila-vazia').hidden = agendamentos.length > 0;
+    const conta = (status) => agendamentos.filter((a) => a.status === status).length;
+    document.getElementById('kpi-total').textContent = agendamentos.length;
+    document.getElementById('kpi-aguardando').textContent = conta('aguardando') + conta('agendado');
+    document.getElementById('kpi-chamado').textContent = conta('chamado');
+    document.getElementById('kpi-atendidos').textContent = conta('atendido');
     corpo.innerHTML = agendamentos
       .map((a) => {
         const podeFalta = ['agendado', 'aguardando', 'chamado'].includes(a.status);
         return `<tr class="${a.status === 'chamado' ? 'chamado' : ''}">
-          <td>${a.horario}</td><td>${a.pacienteNome}</td><td>${a.codigo}</td>
-          <td>${a.status}</td><td>${a.posicao === null ? '—' : a.posicao === 0 ? 'chamado' : a.posicao}</td>
+          <td><strong>${a.horario}</strong></td><td>${a.pacienteNome}</td><td>${a.codigo}</td>
+          <td><span class="pilula ${a.status}">${a.status}</span></td><td class="posicao-celula">${a.posicao === null ? '—' : a.posicao === 0 ? '📣' : a.posicao + 'º'}</td>
           <td>${podeFalta ? `<button type="button" class="btn-falta" data-codigo="${a.codigo}">Marcar falta</button>` : ''}</td>
         </tr>`;
       })
@@ -304,6 +350,7 @@ async function carregarFila() {
 function atualizarPainelProfissional() {
   const logado = Boolean(estado.tokenProfissional);
   document.getElementById('form-login').hidden = logado;
+  document.getElementById('cartao-login-pro').hidden = logado;
   document.getElementById('painel-fila').hidden = !logado;
   if (logado) {
     document.getElementById('painel-titulo').textContent =
